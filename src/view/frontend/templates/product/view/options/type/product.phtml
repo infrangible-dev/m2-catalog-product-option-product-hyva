@@ -15,34 +15,31 @@ use Magento\Framework\Escaper;
 /** @var Escaper $escaper */
 /** @var Product $block */
 
-$option = $block->getOption();
 $product = $block->getProduct();
 
 if ($product === null) {
     return;
 }
 
-$optionId = (string)$option->getId();
-$productId = (string)$product->getId();
 $isConfigurable = $product->getTypeId() === Configurable::TYPE_CODE;
+$productId = (string)$product->getId();
+$option = $block->getOption();
+$optionId = (string)$option->getId();
 $checked = $block->isPreconfigured($option);
 $value = $checked ? (string)$block->getPreconfiguredValue($option) : '0';
-$required = (bool)$option->getIsRequire();
-$price = $block->getOptionPrice();
-$fieldName = 'options[' . $optionId . ']';
 $fieldId = 'options_' . $optionId;
 $checkboxId = 'checkbox_options_' . $optionId;
 ?>
 <div class="option-product">
     <label class="option-product-title" for="<?= $escaper->escapeHtmlAttr($checkboxId) ?>">
         <span><?= $escaper->escapeHtml($option->getTitle()) ?></span>
-        <?php if ($required): ?>
+        <?php if ($option->getIsRequire()): ?>
             <span class="sup text-sm">*</span>
         <?php endif; ?>
     </label>
     <div class="option-product-control" data-option-id="<?= $escaper->escapeHtmlAttr($optionId) ?>">
         <input type="hidden"
-               name="<?= $escaper->escapeHtmlAttr($fieldName) ?>"
+               name="options[<?= $escaper->escapeHtmlAttr($optionId) ?>]"
                id="<?= $escaper->escapeHtmlAttr($fieldId) ?>"
                value="<?= $escaper->escapeHtmlAttr($value) ?>">
         <input type="checkbox"
@@ -52,7 +49,7 @@ $checkboxId = 'checkbox_options_' . $optionId;
                data-option-id="<?= $escaper->escapeHtmlAttr($optionId . '_' . ($checked ? $value : $productId)) ?>"
                data-option-product-field="<?= $escaper->escapeHtmlAttr($fieldId) ?>"
                <?= $isConfigurable ? 'tabindex="-1"' : '' ?>
-               <?= $required ? 'required' : '' ?>
+               <?= $option->getIsRequire() ? 'required' : '' ?>
                <?= $checked ? 'checked' : '' ?>>
         <?php if ($isConfigurable): ?>
             <div class="option-product-swatches"
@@ -61,7 +58,7 @@ $checkboxId = 'checkbox_options_' . $optionId;
         <?php else: ?>
             <label for="<?= $escaper->escapeHtmlAttr($checkboxId) ?>">
                 <span><?= $escaper->escapeHtml($product->getName()) ?></span>
-                <?= /* @noEscape */ $block->formatPrice($price) ?>
+                <?= /* @noEscape */ $block->formatPrice($block->getOptionPrice()) ?>
             </label>
         <?php endif; ?>
     </div>
